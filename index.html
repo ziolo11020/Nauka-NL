@@ -1,0 +1,961 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Nauka NL — prototyp</title>
+  <style>
+    :root{
+      --bg:#0b1220; --card:#121c33; --muted:#8aa0c9; --text:#e9f0ff;
+      --accent:#6ee7ff; --good:#7CFF7A; --bad:#ff6b6b; --warn:#ffd36e;
+      --shadow: 0 20px 60px rgba(0,0,0,.35);
+      --radius: 18px;
+      font-synthesis-weight: none;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: radial-gradient(1200px 600px at 20% 0%, rgba(110,231,255,.18), transparent 60%),
+                  radial-gradient(1000px 500px at 90% 10%, rgba(124,255,122,.12), transparent 55%),
+                  linear-gradient(180deg, #070b14 0%, #0b1220 100%);
+      color:var(--text);
+      min-height:100vh;
+      display:flex; align-items:center; justify-content:center;
+      padding:20px;
+    }
+    .wrap{width:min(980px, 100%); display:grid; gap:16px;}
+    header{
+      display:flex; align-items:center; justify-content:space-between;
+      gap:12px; flex-wrap:wrap;
+    }
+    .brand{
+      display:flex; align-items:center; gap:10px;
+    }
+    .logo{
+      width:42px; height:42px; border-radius:14px;
+      background: linear-gradient(135deg, rgba(110,231,255,.9), rgba(124,255,122,.75));
+      box-shadow: 0 10px 30px rgba(110,231,255,.12);
+    }
+    .title{font-size:18px; font-weight:800; letter-spacing:.2px}
+    .subtitle{font-size:12px; color:var(--muted); margin-top:2px}
+    .pillrow{display:flex; gap:10px; flex-wrap:wrap; align-items:center}
+    .pill{
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.10);
+      padding:8px 10px; border-radius:999px;
+      display:flex; gap:8px; align-items:center;
+      font-size:12px; color:var(--muted);
+      backdrop-filter: blur(10px);
+    }
+    .pill b{color:var(--text); font-weight:700}
+    .grid{
+      display:grid;
+      grid-template-columns: 1.15fr .85fr;
+      gap:16px;
+    }
+    @media (max-width: 900px){
+      .grid{grid-template-columns: 1fr; }
+    }
+    .card{
+      background: rgba(18,28,51,.88);
+      border: 1px solid rgba(255,255,255,.10);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding:16px;
+      position:relative;
+      overflow:hidden;
+    }
+    .card h2{margin:0 0 10px; font-size:16px}
+    .card h3{margin:0 0 8px; font-size:14px; color:var(--muted); font-weight:700}
+    .tabs{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px}
+    .tab{
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.05);
+      color:var(--text);
+      padding:8px 10px;
+      border-radius: 12px;
+      cursor:pointer;
+      font-weight:700;
+      font-size:12px;
+      transition:.15s transform, .15s background;
+      user-select:none;
+    }
+    .tab.active{
+      background: rgba(110,231,255,.14);
+      border-color: rgba(110,231,255,.35);
+    }
+    .tab:active{transform: scale(.98)}
+    .row{display:flex; gap:10px; flex-wrap:wrap; align-items:center}
+    input, textarea, select{
+      background: rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.14);
+      color:var(--text);
+      border-radius: 12px;
+      padding:10px 12px;
+      outline:none;
+      width:100%;
+    }
+    textarea{min-height:92px; resize: vertical}
+    input::placeholder, textarea::placeholder{color: rgba(138,160,201,.75)}
+    .btn{
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.06);
+      color:var(--text);
+      padding:10px 12px;
+      border-radius: 12px;
+      cursor:pointer;
+      font-weight:800;
+      font-size:12px;
+      transition:.15s transform, .15s background, .15s border-color;
+      user-select:none;
+    }
+    .btn.primary{
+      background: rgba(110,231,255,.16);
+      border-color: rgba(110,231,255,.35);
+    }
+    .btn.good{
+      background: rgba(124,255,122,.14);
+      border-color: rgba(124,255,122,.32);
+    }
+    .btn.bad{
+      background: rgba(255,107,107,.12);
+      border-color: rgba(255,107,107,.28);
+    }
+    .btn:active{transform: scale(.98)}
+    .small{font-size:12px; color:var(--muted)}
+    .big{
+      font-size:28px; font-weight:900; letter-spacing:.2px;
+      margin:6px 0 2px;
+    }
+    .center{display:flex; align-items:center; justify-content:center}
+    .divider{
+      height:1px; background: rgba(255,255,255,.08);
+      margin:14px 0;
+    }
+    .flashcard{
+      border-radius: 18px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.04);
+      padding:16px;
+    }
+    .fc-top{
+      display:flex; justify-content:space-between; align-items:center;
+      gap:10px; flex-wrap:wrap;
+      margin-bottom:10px;
+    }
+    .badge{
+      font-size:11px; font-weight:800;
+      padding:6px 10px; border-radius:999px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.05);
+      color:var(--muted);
+    }
+    .badge.good{border-color: rgba(124,255,122,.35); color: rgba(124,255,122,.95); background: rgba(124,255,122,.08)}
+    .badge.warn{border-color: rgba(255,211,110,.35); color: rgba(255,211,110,.95); background: rgba(255,211,110,.08)}
+    .badge.bad{border-color: rgba(255,107,107,.35); color: rgba(255,107,107,.95); background: rgba(255,107,107,.08)}
+    .hint{color: var(--muted); font-size:12px}
+    .qa{
+      display:grid; gap:10px;
+    }
+    .two{display:grid; grid-template-columns: 1fr 1fr; gap:10px}
+    @media (max-width: 520px){ .two{grid-template-columns:1fr} }
+    .list{
+      display:grid; gap:10px;
+      max-height: 420px; overflow:auto; padding-right:6px;
+    }
+    .item{
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.04);
+      border-radius: 14px;
+      padding:10px;
+      display:flex; justify-content:space-between; gap:10px; align-items:flex-start;
+    }
+    .item b{display:block}
+    .item .meta{font-size:11px; color:var(--muted); margin-top:2px}
+    .item .actions{display:flex; gap:8px; flex-wrap:wrap}
+    .kpi{display:grid; grid-template-columns: 1fr 1fr; gap:10px}
+    .kpi .box{
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.04);
+      border-radius: 14px;
+      padding:10px;
+    }
+    .box .num{font-size:18px; font-weight:900; margin-top:2px}
+    .toast{
+      position:fixed; left:50%; bottom:18px; transform:translateX(-50%);
+      background: rgba(18,28,51,.95);
+      border:1px solid rgba(255,255,255,.14);
+      padding:10px 12px;
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      font-size:12px;
+      color:var(--text);
+      display:none;
+      z-index:9999;
+      max-width: min(680px, calc(100% - 30px));
+    }
+    .toast.show{display:block; animation: pop .2s ease-out}
+    @keyframes pop{from{transform:translateX(-50%) translateY(8px); opacity:.3} to{transform:translateX(-50%) translateY(0); opacity:1}}
+
+    /* fireworks */
+    canvas#fx{
+      position:fixed; inset:0; pointer-events:none; z-index:9998;
+    }
+
+    .modalBackdrop{
+      position:fixed; inset:0; background: rgba(0,0,0,.55);
+      display:none; align-items:center; justify-content:center;
+      z-index:10000; padding:18px;
+    }
+    .modal{
+      width:min(520px, 100%);
+      background: rgba(18,28,51,.98);
+      border:1px solid rgba(255,255,255,.14);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      padding:16px;
+    }
+    .modal h2{margin:0 0 10px}
+    .modal .row{margin-top:10px}
+  </style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="logo"></div>
+      <div>
+        <div class="title">Nauka NL — prototyp</div>
+        <div class="subtitle" id="hello">Witaj!</div>
+      </div>
+    </div>
+    <div class="pillrow">
+      <div class="pill">🔥 Streak: <b id="streak">0</b></div>
+      <div class="pill">✅ Dziś: <b id="todayDone">0</b>/<span id="todayGoal">10</span></div>
+      <div class="pill">📚 Słówka: <b id="totalWords">0</b></div>
+      <button class="btn" id="btnSettings">⚙️ Ustawienia</button>
+    </div>
+  </header>
+
+  <div class="grid">
+    <!-- MAIN -->
+    <section class="card">
+      <div class="tabs">
+        <button class="tab active" data-tab="flash">Fiszki</button>
+        <button class="tab" data-tab="quiz">Quiz</button>
+        <button class="tab" data-tab="add">Dodaj słówka</button>
+        <button class="tab" data-tab="import">Import/Export</button>
+      </div>
+
+      <!-- FLASHCARDS -->
+      <div id="tab-flash">
+        <div class="flashcard">
+          <div class="fc-top">
+            <div class="badge warn" id="modeBadge">NL → PL</div>
+            <div class="row" style="gap:8px">
+              <button class="btn" id="btnFlip">👀 Pokaż tłumaczenie</button>
+              <button class="btn" id="btnNext">➡️ Następna</button>
+            </div>
+          </div>
+          <div class="big" id="fcFront">—</div>
+          <div class="hint" id="fcHint">Kliknij „Pokaż tłumaczenie”.</div>
+          <div class="divider"></div>
+          <div class="row">
+            <button class="btn good" id="btnKnown">Znam ✅</button>
+            <button class="btn bad" id="btnUnknown">Nie znam ❌</button>
+            <button class="btn" id="btnSwitchMode">🔁 Zmień kierunek</button>
+          </div>
+          <div class="small" style="margin-top:10px" id="fcMeta">—</div>
+        </div>
+      </div>
+
+      <!-- QUIZ -->
+      <div id="tab-quiz" style="display:none">
+        <div class="qa">
+          <div class="row" style="justify-content:space-between">
+            <div>
+              <h2 style="margin:0">Pytanie</h2>
+              <div class="small" id="qSub">Tryb: NL → PL</div>
+            </div>
+            <div class="row" style="gap:8px">
+              <select id="quizMode" style="width:auto; min-width: 170px">
+                <option value="nl-pl">NL → PL</option>
+                <option value="pl-nl">PL → NL</option>
+                <option value="mix">MIX</option>
+              </select>
+              <button class="btn" id="btnNewQ">🎲 Nowe</button>
+            </div>
+          </div>
+
+          <div class="flashcard">
+            <div class="big" id="qWord">—</div>
+            <div class="hint" id="qHint">Wpisz odpowiedź i kliknij „Sprawdź”.</div>
+
+            <div class="divider"></div>
+
+            <div class="two">
+              <div>
+                <div class="small">Twoja odpowiedź:</div>
+                <input id="qAnswer" placeholder="np. dom / huis" />
+              </div>
+              <div>
+                <div class="small">Podpowiedź (opcjonalnie):</div>
+                <input id="qHelp" placeholder="np. 1. litera: h" />
+              </div>
+            </div>
+
+            <div class="row" style="margin-top:10px">
+              <button class="btn primary" id="btnCheck">✅ Sprawdź</button>
+              <button class="btn" id="btnReveal">👀 Pokaż poprawną</button>
+            </div>
+
+            <div class="small" style="margin-top:10px" id="qResult">—</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ADD -->
+      <div id="tab-add" style="display:none">
+        <h2>Dodaj nowe słówko</h2>
+        <div class="two">
+          <div>
+            <div class="small">NL</div>
+            <input id="addNL" placeholder="np. huis" />
+          </div>
+          <div>
+            <div class="small">PL</div>
+            <input id="addPL" placeholder="np. dom" />
+          </div>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <button class="btn primary" id="btnAdd">➕ Dodaj</button>
+          <button class="btn" id="btnAddSample">✨ Dodaj przykładowy zestaw</button>
+        </div>
+        <div class="divider"></div>
+        <h3>Twoje słówka</h3>
+        <div class="small">Tip: użyj wyszukiwarki po prawej, albo usuń pojedyncze słówka.</div>
+      </div>
+
+      <!-- IMPORT -->
+      <div id="tab-import" style="display:none">
+        <h2>Import / Export</h2>
+        <div class="row">
+          <button class="btn" id="btnExport">⬇️ Export JSON</button>
+          <button class="btn bad" id="btnReset">🧨 Reset danych</button>
+        </div>
+        <div class="divider"></div>
+        <div class="small">Import: wklej JSON i kliknij „Importuj”.</div>
+        <textarea id="importArea" placeholder='{"words":[{"nl":"huis","pl":"dom"}]}'></textarea>
+        <div class="row" style="margin-top:10px">
+          <button class="btn primary" id="btnImport">⬆️ Importuj</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SIDE -->
+    <aside class="card">
+      <h2>Panel</h2>
+      <div class="kpi">
+        <div class="box">
+          <div class="small">Dziś poprawnie</div>
+          <div class="num" id="kpiCorrect">0</div>
+        </div>
+        <div class="box">
+          <div class="small">Dziś błędnie</div>
+          <div class="num" id="kpiWrong">0</div>
+        </div>
+        <div class="box">
+          <div class="small">Ostatnia nauka</div>
+          <div class="num" style="font-size:14px; font-weight:800" id="kpiLast">—</div>
+        </div>
+        <div class="box">
+          <div class="small">Tryb fiszek</div>
+          <div class="num" style="font-size:14px; font-weight:800" id="kpiMode">NL → PL</div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <h3>Wyszukaj słówko</h3>
+      <input id="search" placeholder="szukaj: huis / dom" />
+      <div class="divider"></div>
+
+      <h3>Lista słówek</h3>
+      <div class="list" id="wordList"></div>
+    </aside>
+  </div>
+</div>
+
+<div class="toast" id="toast">—</div>
+
+<div class="modalBackdrop" id="modal">
+  <div class="modal">
+    <h2>Ustawienia</h2>
+    <div class="small">Imię jest zapamiętane w przeglądarce (localStorage).</div>
+    <div class="row">
+      <div style="flex:1">
+        <div class="small">Twoje imię</div>
+        <input id="setName" placeholder="np. Norbert" />
+      </div>
+      <div style="width:160px">
+        <div class="small">Cel dzienny</div>
+        <input id="setGoal" type="number" min="1" max="200" />
+      </div>
+    </div>
+
+    <div class="row" style="margin-top:10px; justify-content:space-between">
+      <button class="btn" id="btnCloseSettings">Zamknij</button>
+      <button class="btn primary" id="btnSaveSettings">Zapisz</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ====== Storage ======
+  const LS_KEY = "nl_app_v1";
+  const todayKey = () => new Date().toISOString().slice(0,10);
+
+  function loadState(){
+    const raw = localStorage.getItem(LS_KEY);
+    if(raw){
+      try { return JSON.parse(raw); } catch(e){}
+    }
+    // default seed
+    return {
+      name: "",
+      dailyGoal: 10,
+      streak: 0,
+      lastStudyDay: "",
+      statsByDay: {}, // { "YYYY-MM-DD": {done, correct, wrong} }
+      mode: "nl-pl", // flashcard direction
+      words: [
+        { nl:"huis", pl:"dom", addedAt: Date.now(), seen:0, ok:0 },
+        { nl:"water", pl:"woda", addedAt: Date.now(), seen:0, ok:0 },
+        { nl:"brood", pl:"chleb", addedAt: Date.now(), seen:0, ok:0 },
+        { nl:"fiets", pl:"rower", addedAt: Date.now(), seen:0, ok:0 },
+        { nl:"werk", pl:"praca", addedAt: Date.now(), seen:0, ok:0 },
+      ],
+      ui: { lastIndex: 0 }
+    };
+  }
+  function saveState(){ localStorage.setItem(LS_KEY, JSON.stringify(state)); }
+
+  let state = loadState();
+
+  function ensureTodayStats(){
+    const t = todayKey();
+    if(!state.statsByDay[t]) state.statsByDay[t] = { done:0, correct:0, wrong:0 };
+  }
+  ensureTodayStats();
+
+  // ====== Helpers ======
+  function $(id){ return document.getElementById(id); }
+  function toast(msg){
+    const el = $("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(()=>el.classList.remove("show"), 2600);
+  }
+  function norm(s){
+    return (s||"").trim().toLowerCase()
+      .replaceAll("ą","a").replaceAll("ć","c").replaceAll("ę","e").replaceAll("ł","l")
+      .replaceAll("ń","n").replaceAll("ó","o").replaceAll("ś","s").replaceAll("ż","z").replaceAll("ź","z");
+  }
+  function sameAnswer(a,b){
+    return norm(a) === norm(b);
+  }
+  function pickWord(){
+    if(state.words.length === 0) return null;
+    // weighted pick: prefer less known words
+    const weights = state.words.map(w => {
+      const seen = w.seen || 0;
+      const ok = w.ok || 0;
+      const ratio = seen ? (ok/seen) : 0;
+      // Lower ratio => higher weight. Also unseen words get big boost.
+      const base = 1 + (seen === 0 ? 3 : 0) + (1 - ratio) * 2;
+      return Math.max(0.2, base);
+    });
+    const sum = weights.reduce((a,b)=>a+b,0);
+    let r = Math.random() * sum;
+    for(let i=0;i<weights.length;i++){
+      r -= weights[i];
+      if(r <= 0) return {word: state.words[i], index:i};
+    }
+    return {word: state.words[state.words.length-1], index: state.words.length-1};
+  }
+
+  // ====== Streak logic ======
+  function updateStreakOnStudy(){
+    const t = todayKey();
+    if(state.lastStudyDay === t) return;
+
+    // if lastStudyDay is yesterday => streak +1, else reset to 1
+    const last = state.lastStudyDay ? new Date(state.lastStudyDay) : null;
+    const today = new Date(t);
+    const diffDays = last ? Math.round((today - last) / (1000*60*60*24)) : null;
+
+    if(diffDays === 1) state.streak = (state.streak||0) + 1;
+    else state.streak = 1;
+
+    state.lastStudyDay = t;
+  }
+
+  function markDone(correct){
+    ensureTodayStats();
+    updateStreakOnStudy();
+    const t = todayKey();
+    state.statsByDay[t].done++;
+    if(correct) state.statsByDay[t].correct++;
+    else state.statsByDay[t].wrong++;
+    saveState();
+    renderHeader();
+    renderKPIs();
+  }
+
+  // ====== Tabs ======
+  const tabs = document.querySelectorAll(".tab");
+  function showTab(name){
+    tabs.forEach(t => t.classList.toggle("active", t.dataset.tab === name));
+    ["flash","quiz","add","import"].forEach(n => {
+      $("tab-"+n).style.display = (n===name) ? "" : "none";
+    });
+    if(name === "add") renderWordList();
+  }
+  tabs.forEach(t => t.addEventListener("click", () => showTab(t.dataset.tab)));
+
+  // ====== Render header + side ======
+  function renderHeader(){
+    const nm = state.name?.trim();
+    $("hello").textContent = nm ? `Cześć, ${nm}!` : "Witaj! Ustaw swoje imię w ⚙️";
+    $("streak").textContent = state.streak || 0;
+
+    ensureTodayStats();
+    const t = todayKey();
+    $("todayDone").textContent = state.statsByDay[t].done || 0;
+    $("todayGoal").textContent = state.dailyGoal || 10;
+    $("totalWords").textContent = state.words.length;
+  }
+  function renderKPIs(){
+    ensureTodayStats();
+    const t = todayKey();
+    $("kpiCorrect").textContent = state.statsByDay[t].correct || 0;
+    $("kpiWrong").textContent = state.statsByDay[t].wrong || 0;
+    $("kpiLast").textContent = state.lastStudyDay ? state.lastStudyDay : "—";
+    $("kpiMode").textContent = (state.mode === "nl-pl") ? "NL → PL" : "PL → NL";
+  }
+
+  // ====== Word list ======
+  function renderWordList(){
+    const q = norm($("search").value);
+    const list = $("wordList");
+    list.innerHTML = "";
+
+    const filtered = state.words
+      .map((w, i) => ({w, i}))
+      .filter(({w}) => !q || norm(w.nl).includes(q) || norm(w.pl).includes(q))
+      .sort((a,b) => (b.w.addedAt||0) - (a.w.addedAt||0));
+
+    if(filtered.length === 0){
+      list.innerHTML = `<div class="small">Brak słówek. Dodaj coś w zakładce „Dodaj słówka”.</div>`;
+      return;
+    }
+
+    filtered.forEach(({w,i}) => {
+      const seen = w.seen||0, ok = w.ok||0;
+      const ratio = seen ? Math.round((ok/seen)*100) : 0;
+      const badgeClass = seen===0 ? "warn" : (ratio>=70 ? "good" : (ratio>=40 ? "warn" : "bad"));
+      const el = document.createElement("div");
+      el.className = "item";
+      el.innerHTML = `
+        <div style="flex:1">
+          <b>${escapeHtml(w.nl)} — ${escapeHtml(w.pl)}</b>
+          <div class="meta">Powtórki: ${seen} • Trafienia: ${ok} • Skuteczność: ${seen?ratio:0}%</div>
+        </div>
+        <div class="actions">
+          <span class="badge ${badgeClass}">${seen===0 ? "NOWE" : ratio+"%"}</span>
+          <button class="btn bad" data-del="${i}">Usuń</button>
+        </div>
+      `;
+      list.appendChild(el);
+    });
+
+    list.querySelectorAll("button[data-del]").forEach(btn=>{
+      btn.addEventListener("click", () => {
+        const idx = Number(btn.dataset.del);
+        const w = state.words[idx];
+        state.words.splice(idx,1);
+        // keep indices safe
+        state.ui.lastIndex = 0;
+        saveState();
+        toast(`Usunięto: ${w?.nl ?? ""}`);
+        renderHeader(); renderWordList();
+        refreshFlashcard(true);
+        newQuestion();
+      });
+    });
+  }
+  $("search").addEventListener("input", renderWordList);
+
+  function escapeHtml(s){
+    return (s||"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
+  }
+
+  // ====== Flashcards ======
+  let current = null; // {word,index}
+  let revealed = false;
+
+  function setModeBadge(){
+    const isNL = state.mode === "nl-pl";
+    $("modeBadge").textContent = isNL ? "NL → PL" : "PL → NL";
+    $("kpiMode").textContent = isNL ? "NL → PL" : "PL → NL";
+  }
+
+  function refreshFlashcard(forceNew=false){
+    if(state.words.length === 0){
+      $("fcFront").textContent = "Brak słówek";
+      $("fcHint").textContent = "Dodaj słówka w zakładce „Dodaj słówka”.";
+      $("fcMeta").textContent = "—";
+      return;
+    }
+    if(forceNew || !current){
+      current = pickWord();
+      state.ui.lastIndex = current.index;
+      saveState();
+    }
+    revealed = false;
+    setModeBadge();
+    const w = current.word;
+    const front = (state.mode==="nl-pl") ? w.nl : w.pl;
+    const back  = (state.mode==="nl-pl") ? w.pl : w.nl;
+    $("fcFront").textContent = front;
+    $("fcHint").textContent = "Kliknij „Pokaż tłumaczenie”.";
+    $("btnFlip").textContent = "👀 Pokaż tłumaczenie";
+    $("fcMeta").textContent = `Powtórki: ${w.seen||0} • Trafienia: ${w.ok||0}`;
+    // cache back on element
+    $("fcHint").dataset.back = back;
+  }
+
+  $("btnFlip").addEventListener("click", ()=>{
+    if(!current) return;
+    if(!revealed){
+      revealed = true;
+      $("fcHint").textContent = $("fcHint").dataset.back;
+      $("btnFlip").textContent = "🙈 Ukryj";
+    } else {
+      revealed = false;
+      $("fcHint").textContent = "Kliknij „Pokaż tłumaczenie”.";
+      $("btnFlip").textContent = "👀 Pokaż tłumaczenie";
+    }
+  });
+  $("btnNext").addEventListener("click", ()=> refreshFlashcard(true));
+  $("btnSwitchMode").addEventListener("click", ()=>{
+    state.mode = (state.mode==="nl-pl") ? "pl-nl" : "nl-pl";
+    saveState();
+    setModeBadge();
+    refreshFlashcard(false);
+    toast("Zmieniono kierunek fiszek");
+  });
+
+  $("btnKnown").addEventListener("click", ()=>{
+    if(!current) return;
+    const w = current.word;
+    w.seen = (w.seen||0) + 1;
+    w.ok = (w.ok||0) + 1;
+    markDone(true);
+    saveState();
+    fireworks(`Brawo${state.name ? " " + state.name : ""}!`);
+    refreshFlashcard(true);
+    renderWordList();
+  });
+
+  $("btnUnknown").addEventListener("click", ()=>{
+    if(!current) return;
+    const w = current.word;
+    w.seen = (w.seen||0) + 1;
+    markDone(false);
+    saveState();
+    toast("Spróbuj jeszcze raz!");
+    // show answer briefly
+    if(!revealed){
+      revealed = true;
+      $("fcHint").textContent = $("fcHint").dataset.back;
+      $("btnFlip").textContent = "🙈 Ukryj";
+    }
+    renderWordList();
+  });
+
+  // ====== Quiz ======
+  let qCurrent = null; // {word,index, modeUsed}
+  function newQuestion(){
+    if(state.words.length === 0){
+      $("qWord").textContent = "Brak słówek";
+      $("qSub").textContent = "Dodaj słówka w zakładce „Dodaj słówka”.";
+      $("qResult").textContent = "—";
+      return;
+    }
+    const picked = pickWord();
+    const modeSel = $("quizMode").value;
+    let modeUsed = modeSel;
+    if(modeSel === "mix") modeUsed = (Math.random() < .5) ? "nl-pl" : "pl-nl";
+
+    qCurrent = { ...picked, modeUsed };
+    const w = qCurrent.word;
+
+    const prompt = (modeUsed==="nl-pl") ? w.nl : w.pl;
+    $("qWord").textContent = prompt;
+    $("qSub").textContent = `Tryb: ${modeUsed==="nl-pl" ? "NL → PL" : "PL → NL"}`;
+    $("qHint").textContent = "Wpisz odpowiedź i kliknij „Sprawdź”.";
+    $("qAnswer").value = "";
+    $("qHelp").value = "";
+    $("qResult").textContent = "—";
+    $("qAnswer").focus();
+  }
+
+  $("btnNewQ").addEventListener("click", newQuestion);
+  $("quizMode").addEventListener("change", newQuestion);
+
+  $("btnReveal").addEventListener("click", ()=>{
+    if(!qCurrent) return;
+    const w = qCurrent.word;
+    const correct = (qCurrent.modeUsed==="nl-pl") ? w.pl : w.nl;
+    $("qResult").textContent = `Poprawna odpowiedź: ${correct}`;
+    $("qHint").textContent = "Zapisz to sobie w głowie i kliknij „Nowe”.";
+  });
+
+  $("btnCheck").addEventListener("click", ()=>{
+    if(!qCurrent) return;
+    const w = qCurrent.word;
+    const expected = (qCurrent.modeUsed==="nl-pl") ? w.pl : w.nl;
+    const got = $("qAnswer").value;
+
+    w.seen = (w.seen||0) + 1;
+
+    if(sameAnswer(got, expected)){
+      w.ok = (w.ok||0) + 1;
+      markDone(true);
+      saveState();
+      $("qResult").textContent = "✅ Dobrze!";
+      $("qHint").textContent = "Super — jedziemy dalej 😄";
+      fireworks(`Brawo${state.name ? " " + state.name : ""}!`);
+      setTimeout(newQuestion, 500);
+    } else {
+      markDone(false);
+      saveState();
+      $("qResult").textContent = `❌ Źle. Poprawna: ${expected}`;
+      $("qHint").textContent = "Spróbuj jeszcze raz! (Możesz poprawić i kliknąć Sprawdź)";
+      toast("Spróbuj jeszcze raz!");
+    }
+    renderWordList();
+  });
+
+  $("qAnswer").addEventListener("keydown", (e)=>{
+    if(e.key === "Enter"){ e.preventDefault(); $("btnCheck").click(); }
+  });
+
+  // ====== Add words ======
+  $("btnAdd").addEventListener("click", ()=>{
+    const nl = $("addNL").value.trim();
+    const pl = $("addPL").value.trim();
+    if(!nl || !pl){ toast("Wpisz NL i PL"); return; }
+    state.words.push({ nl, pl, addedAt: Date.now(), seen:0, ok:0 });
+    $("addNL").value=""; $("addPL").value="";
+    saveState();
+    toast("Dodano słówko ✅");
+    renderHeader(); renderWordList();
+    refreshFlashcard(true);
+    newQuestion();
+  });
+
+  $("btnAddSample").addEventListener("click", ()=>{
+    const sample = [
+      ["goedemorgen","dzień dobry (rano)"],
+      ["dank je wel","dziękuję"],
+      ["alsjeblieft","proszę"],
+      ["tijd","czas"],
+      ["vandaag","dzisiaj"],
+      ["morgen","jutro"],
+      ["gisteren","wczoraj"],
+      ["winkel","sklep"],
+      ["eten","jedzenie"],
+      ["snel","szybko"],
+    ];
+    sample.forEach(([nl,pl]) => state.words.push({ nl, pl, addedAt: Date.now(), seen:0, ok:0 }));
+    saveState();
+    toast("Dodano przykładowy zestaw ✨");
+    renderHeader(); renderWordList();
+    refreshFlashcard(true);
+    newQuestion();
+  });
+
+  // ====== Import/Export ======
+  $("btnExport").addEventListener("click", ()=>{
+    const data = {
+      name: state.name,
+      dailyGoal: state.dailyGoal,
+      words: state.words.map(w => ({ nl:w.nl, pl:w.pl })),
+    };
+    const txt = JSON.stringify(data, null, 2);
+    $("importArea").value = txt;
+    navigator.clipboard?.writeText(txt).then(()=>toast("Skopiowano do schowka")).catch(()=>toast("Export gotowy w polu tekstowym"));
+  });
+
+  $("btnImport").addEventListener("click", ()=>{
+    const txt = $("importArea").value.trim();
+    if(!txt){ toast("Wklej JSON"); return; }
+    try{
+      const obj = JSON.parse(txt);
+      if(!obj.words || !Array.isArray(obj.words)) throw new Error("Brak 'words'");
+      const cleaned = obj.words
+        .filter(x => x && typeof x.nl==="string" && typeof x.pl==="string")
+        .map(x => ({ nl:x.nl.trim(), pl:x.pl.trim(), addedAt: Date.now(), seen:0, ok:0 }))
+        .filter(x => x.nl && x.pl);
+
+      if(cleaned.length === 0) throw new Error("Puste words");
+
+      state.words = cleaned;
+      if(typeof obj.name === "string") state.name = obj.name.trim();
+      if(Number.isFinite(obj.dailyGoal)) state.dailyGoal = Math.max(1, Math.min(200, Number(obj.dailyGoal)));
+      // keep stats, streak
+      saveState();
+      toast("Zaimportowano ✅");
+      renderAll();
+      refreshFlashcard(true);
+      newQuestion();
+    } catch(e){
+      toast("Niepoprawny JSON: " + (e?.message || "błąd"));
+    }
+  });
+
+  $("btnReset").addEventListener("click", ()=>{
+    if(!confirm("Na pewno zresetować wszystkie dane w tej przeglądarce?")) return;
+    localStorage.removeItem(LS_KEY);
+    state = loadState();
+    ensureTodayStats();
+    saveState();
+    toast("Zresetowano");
+    renderAll();
+    refreshFlashcard(true);
+    newQuestion();
+  });
+
+  // ====== Settings modal ======
+  const modal = $("modal");
+  $("btnSettings").addEventListener("click", ()=>{
+    $("setName").value = state.name || "";
+    $("setGoal").value = state.dailyGoal || 10;
+    modal.style.display = "flex";
+    $("setName").focus();
+  });
+  $("btnCloseSettings").addEventListener("click", ()=> modal.style.display = "none");
+  modal.addEventListener("click", (e)=>{ if(e.target === modal) modal.style.display = "none"; });
+
+  $("btnSaveSettings").addEventListener("click", ()=>{
+    state.name = $("setName").value.trim();
+    const g = Number($("setGoal").value);
+    if(Number.isFinite(g)) state.dailyGoal = Math.max(1, Math.min(200, g));
+    saveState();
+    modal.style.display = "none";
+    renderHeader();
+    toast("Zapisano ustawienia");
+  });
+
+  // ====== Fireworks (simple particles) ======
+  const canvas = $("fx");
+  const ctx = canvas.getContext("2d");
+  let W=0,H=0;
+  function resize(){
+    W = canvas.width = window.innerWidth * devicePixelRatio;
+    H = canvas.height = window.innerHeight * devicePixelRatio;
+  }
+  window.addEventListener("resize", resize);
+  resize();
+
+  let particles = [];
+  let textBurst = null;
+
+  function fireworks(message){
+    // spawn particles from center-bottom-ish
+    const x = (window.innerWidth * (0.35 + Math.random()*0.3)) * devicePixelRatio;
+    const y = (window.innerHeight * (0.35 + Math.random()*0.15)) * devicePixelRatio;
+
+    for(let i=0;i<120;i++){
+      const a = Math.random()*Math.PI*2;
+      const sp = (1.5 + Math.random()*4.0) * devicePixelRatio;
+      particles.push({
+        x,y,
+        vx: Math.cos(a)*sp,
+        vy: Math.sin(a)*sp,
+        life: 60 + Math.random()*30,
+        r: 1.2 + Math.random()*2.2
+      });
+    }
+    textBurst = { msg: message, t: 0, x, y: y - 30*devicePixelRatio };
+  }
+
+  function tick(){
+    ctx.clearRect(0,0,W,H);
+
+    // particles
+    particles = particles.filter(p => p.life > 0);
+    for(const p of particles){
+      p.life -= 1;
+      p.vy += 0.06 * devicePixelRatio; // gravity
+      p.x += p.vx;
+      p.y += p.vy;
+      // fade
+      const alpha = Math.max(0, Math.min(1, p.life / 80));
+      ctx.globalAlpha = alpha;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+      ctx.fillStyle = "white";
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    // text
+    if(textBurst){
+      textBurst.t++;
+      const a = Math.max(0, 1 - textBurst.t/70);
+      ctx.globalAlpha = a;
+      ctx.font = `${24*devicePixelRatio}px system-ui, -apple-system, Segoe UI, Roboto, Arial`;
+      ctx.textAlign = "center";
+      ctx.fillStyle = "white";
+      ctx.fillText(textBurst.msg, textBurst.x, textBurst.y - textBurst.t*0.6*devicePixelRatio);
+      ctx.globalAlpha = 1;
+      if(textBurst.t > 70) textBurst = null;
+    }
+
+    requestAnimationFrame(tick);
+  }
+  tick();
+
+  // ====== First run: ask for name (lightweight) ======
+  function firstRunNamePrompt(){
+    if(state.name && state.name.trim()) return;
+    // do not annoy if user already using
+    setTimeout(()=>{
+      if(state.name && state.name.trim()) return;
+      modal.style.display = "flex";
+      $("setName").focus();
+      toast("Ustaw imię (żeby pokazywać „Brawo <imię>”)");
+    }, 250);
+  }
+
+  // ====== initial render ======
+  function renderAll(){
+    renderHeader();
+    renderKPIs();
+    renderWordList();
+    setModeBadge();
+  }
+
+  renderAll();
+  refreshFlashcard(true);
+  newQuestion();
+  firstRunNamePrompt();
+</script>
+</body>
+</html>
